@@ -232,10 +232,10 @@ body {
 	}
 }
 
-/* ---------- */
+/* ---------- 
 .activities {
 	background-color: #f4f4f4;
-}
+}*/
 .activities__container {
 	display: flex;
 	flex-direction: column;
@@ -434,9 +434,9 @@ body {
 	}
 }
 /* --------------- */
-.contacts {
+/*.contacts {
 	background-color: #f4f4f4;
-}
+}*/
 .contacts__container {
 	display: flex;
 	flex-direction: column;
@@ -537,3 +537,12 @@ body {
 		gap: 32px;
 	}
 }
+
+.page > section:nth-of-type(even) {
+    background-color: #ffffff; /* Белый фон для нечётных секций */
+}
+
+.page > section:nth-of-type(odd) {
+    background-color: #f4f4f4; /* Светло-серый фон для чётных секций */
+}
+
