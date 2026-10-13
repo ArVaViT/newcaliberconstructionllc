@@ -462,13 +462,13 @@ body {
 .contacts__link::before {
 }
 .contacts__link--phone::before {
-	content: url("../img/contacts/phone.svg");
+	content: url("/img/contacts/phone.svg");
 }
 .contacts__link--mail::before {
-	content: url("../img/contacts/mail.svg");
+	content: url("/img/contacts/mail.svg");
 }
 .contacts__link--map::before {
-	content: url("../img/contacts/map.svg");
+	content: url("/img/contacts/map.svg");
 }
 .contacts__social {
 }
