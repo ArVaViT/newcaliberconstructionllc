@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", function() {
             modal.style.display = "block";
             modalImg.src = image.src;
             captionText.innerHTML = image.alt;
+            span.focus();
         };
     });
 
@@ -17,4 +18,11 @@ document.addEventListener("DOMContentLoaded", function() {
     span.onclick = function() { 
         modal.style.display = "none";
     };
+
+    // Закрытие по Escape для клавиатуры
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape" && modal.style.display === "block") {
+            modal.style.display = "none";
+        }
+    });
 });
