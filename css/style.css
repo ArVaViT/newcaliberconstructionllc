@@ -196,6 +196,8 @@ body {
 	row-gap: 3.883495svh;
 }
 .hero__logo {
+	max-width: 100%;
+	height: auto;
 }
 .hero__menu {
 }
@@ -250,7 +252,9 @@ body {
 
 @media (max-width: 767.98px) {
 	.hero__title {
-		font-size: 66px;
+		/* 66px overflowed phones: "CONSTRUCTION" alone is wider than 390px */
+		font-size: min(66px, 12vw);
+		overflow-wrap: anywhere;
 	}
 	.menu__link {
 		font-size: 20px;
@@ -572,6 +576,8 @@ body {
 	letter-spacing: 0.8px;
 }
 .footer__logo {
+	max-width: 100%;
+	height: auto;
 }
 .footer__social {
 }
