@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function() {
     var captionText = document.getElementById("caption");
 
     images.forEach(function(image) {
-        image.parentElement.onclick = function(event) {
+        (image.closest("a") || image.parentElement).onclick = function(event) {
             event.preventDefault();  // Предотвращение перехода по ссылке
             modal.style.display = "block";
             modalImg.src = image.src;
