@@ -1,0 +1,23 @@
+name = "new-caliber-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# Sites allowed to post the contact form (exact origins, comma separated).
+ALLOWED_ORIGINS = "https://www.new-caliber.com,https://new-caliber.com,https://arvavit.github.io,https://colin99d.github.io,http://localhost:8765"
+# Where inquiries are delivered. Comma separate to send to more than one inbox.
+MAIL_TO = "Newcaliberco@gmail.com"
+# Must be an address on a domain verified in Resend.
+MAIL_FROM = "New Caliber Website <website@new-caliber.com>"
+# Google Business Profile of New Caliber Construction LLC.
+GOOGLE_PLACE_ID = "ChIJo9QBDpFKkggRZql1h21V6B8"
+
+# At most 5 messages a minute from one IP address.
+[[ratelimits]]
+name = "CONTACT_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60

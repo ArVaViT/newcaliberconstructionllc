@@ -1,0 +1,50 @@
+# Publishes the dev branch to GitHub Pages as a preview for review before it
+# goes to production (main, deployed by Vercel). The preview is kept out of
+# search engines: every page gets a noindex tag and robots.txt disallows all.
+#
+# One-time setup by a repository admin:
+#   Settings > Pages > Build and deployment > Source: GitHub Actions
+#   Settings > Environments > github-pages > Deployment branches: add "dev"
+name: Pages preview
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the preview folder
+        run: |
+          mkdir -p _site
+          rsync -a --exclude .git --exclude .github --exclude worker --exclude scripts \
+            --exclude _site --exclude vercel.json --exclude .vercelignore ./ _site/
+          for f in _site/*.html; do
+            sed -i 's#<meta charset="utf-8">#<meta charset="utf-8">\n  <meta name="robots" content="noindex, nofollow">#' "$f"
+          done
+          printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
