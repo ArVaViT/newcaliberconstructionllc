@@ -297,6 +297,10 @@ function minifyCss(css) {
     .trim();
 }
 
+// Changes whenever js/site.js does, so browsers never pair a new page with an
+// old cached script.
+const JS_VERSION = createHash("sha256").update(readFileSync(join(ROOT, "js/site.js"))).digest("hex").slice(0, 8);
+
 const pageUrl = (slug) => `${SITE}/${slug}`;
 
 const BUSINESS = {
@@ -516,7 +520,7 @@ function footer() {
   <picture><source type="image/avif" sizes="96vw"><img alt=""></picture>
   <p></p>
 </dialog>
-<script src="js/site.js" defer></script>
+<script src="js/site.js?v=${JS_VERSION}" defer></script>
 </body>
 </html>
 `;
