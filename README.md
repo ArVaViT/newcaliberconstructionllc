@@ -76,8 +76,9 @@ Setup, once:
    `API_BASE` in `js/site.js` and in `connect-src` in `scripts/build.mjs` (the CSP),
    rebuild and push.
 
-Not deployed yet. Live reviews also need `LIVE_REVIEWS` in `js/site.js` turned on
-once the Worker has a Places API key.
+Deployed to Cloudflare account Colin99delahunty@gmail.com's Account:
+https://new-caliber-api.colin99delahunty.workers.dev (contact form live; live reviews
+need a Places API key secret and `LIVE_REVIEWS` in `js/site.js` turned on).
 
 `worker/wrangler.toml` holds the inbox (`MAIL_TO`), the sender (`MAIL_FROM`), the
 allowed site origins and the Google Place ID. Spam protection: a hidden honeypot field,

@@ -108,7 +108,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-vT0GRh8Ku3HyLjmE/g1u6ifxo4NDGCvVm9TsfK8oSlc='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-vT0GRh8Ku3HyLjmE/g1u6ifxo4NDGCvVm9TsfK8oSlc='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://new-caliber-api.colin99delahunty.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
         },
         {
           "key": "Strict-Transport-Security",
