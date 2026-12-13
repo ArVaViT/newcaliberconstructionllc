@@ -17,7 +17,7 @@ function setupHeader() {
   const toggle = $(".nav-toggle", header);
   const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 8);
   window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  requestAnimationFrame(onScroll);
 
   const close = () => {
     header.classList.remove("open");
@@ -29,25 +29,6 @@ function setupHeader() {
   });
   $$(".site-nav a", header).forEach((a) => a.addEventListener("click", close));
   document.addEventListener("keydown", (e) => e.key === "Escape" && close());
-}
-
-function setupReveal() {
-  if (!("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          io.unobserve(entry.target);
-        }
-      }
-    },
-    { threshold: 0.12 }
-  );
-  $$(".section-head, .pillar, .service, .steps li, .split > *, .gallery button").forEach((el) => {
-    el.classList.add("reveal");
-    io.observe(el);
-  });
 }
 
 // ---------- Reviews ----------
@@ -115,11 +96,14 @@ function setupGallery() {
   const dialog = $("#lightbox");
   if (!dialog || typeof dialog.showModal !== "function") return;
   const img = $("img", dialog);
+  const source = $("source", dialog);
   const caption = $("p", dialog);
   $$(".gallery button").forEach((btn) =>
     btn.addEventListener("click", () => {
       const thumb = $("img", btn);
-      img.src = btn.dataset.full || thumb.currentSrc || thumb.src;
+      // Same photo, picked again for the full screen width.
+      if (source) source.srcset = $("source", btn)?.srcset || "";
+      img.src = thumb.src;
       img.alt = thumb.alt;
       caption.textContent = thumb.alt;
       dialog.showModal();
@@ -194,7 +178,6 @@ function setupContactForm() {
 const year = $("#year");
 if (year) year.textContent = new Date().getFullYear();
 setupHeader();
-setupReveal();
 setupTrackNav();
 loadLiveReviews();
 setupGallery();

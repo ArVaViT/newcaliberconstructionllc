@@ -1,0 +1,13 @@
+{
+  "name": "new-caliber-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Tools to rebuild the site's images. The site itself has no dependencies.",
+  "scripts": {
+    "images": "node optimize-images.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

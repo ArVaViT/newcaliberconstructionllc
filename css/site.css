@@ -391,7 +391,7 @@ p { margin: 0 0 1em; }
 .footer-grid { display: grid; gap: 28px; }
 @media (min-width: 800px) { .footer-grid { grid-template-columns: 1.3fr 1fr 1fr; } }
 .site-footer img { width: 150px; margin-bottom: 12px; }
-.site-footer h4 { color: var(--white); font: 600 0.8rem/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; margin: 6px 0 14px; }
+.site-footer .footer-title { color: var(--white); font: 600 0.8rem/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; margin: 6px 0 14px; }
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .site-footer a { text-decoration: none; }
 .site-footer a:hover { color: var(--gold-soft); }
@@ -412,6 +412,38 @@ p { margin: 0 0 1em; }
 @media (min-width: 900px) { .action-bar { display: none; } }
 
 /* Reveal on scroll */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
-.reveal.visible { opacity: 1; transform: none; }
+/* Breadcrumbs on service pages */
+.crumbs { font-size: 0.85rem; letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.75); margin-bottom: 14px; }
+.crumbs a { color: var(--gold-soft); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* FAQ */
+.faq-split { align-items: start; }
+.faq { display: grid; gap: 10px; }
+.faq details { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq summary {
+  cursor: pointer; list-style: none; padding: 16px 48px 16px 20px; position: relative;
+  font-weight: 600; line-height: 1.35;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+  font: 400 1.5rem/1 var(--serif); color: var(--gold-text);
+}
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { margin: 0; padding: 0 20px 18px; color: var(--muted); }
+.section-head .lead a { color: var(--gold-text); }
+
+/* Blocks rise in as they scroll into view. Pure CSS, so nothing runs on load;
+   browsers without scroll-driven animations just show them. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-head, .pillar, .service, .steps li, .split > *, .gallery button, .faq details {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 .trust .stars { font-size: 1.05rem; letter-spacing: 1px; vertical-align: 2px; }

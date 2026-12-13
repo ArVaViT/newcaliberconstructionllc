@@ -34,7 +34,7 @@ jobs:
       - name: Build the preview folder
         run: |
           mkdir -p _site
-          rsync -a --exclude .git --exclude .github --exclude worker --exclude scripts \
+          rsync -a --exclude .git --exclude .github --exclude worker --exclude scripts --exclude photos \
             --exclude _site --exclude vercel.json --exclude .vercelignore ./ _site/
           for f in _site/*.html; do
             sed -i 's#<meta charset="utf-8">#<meta charset="utf-8">\n  <meta name="robots" content="noindex, nofollow">#' "$f"

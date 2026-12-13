@@ -6,7 +6,8 @@
 // serve the repository as is with no build step. Edit text here, run the
 // script, commit both.
 
-import { existsSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,6 +22,7 @@ const GOOGLE_PROFILE = "https://www.google.com/maps?cid=2299181538685069670";
 const GOOGLE_WRITE_REVIEW = "https://search.google.com/local/writereview?placeid=ChIJo9QBDpFKkggRZql1h21V6B8";
 const REVIEW_COUNT = 17;
 const RATING = "5.0";
+const CITIES = ["Noblesville", "Carmel", "Fishers", "Westfield", "Zionsville", "Indianapolis"];
 const AREA = "Noblesville, Carmel, Fishers, Westfield, Zionsville, Indianapolis and the rest of Central Indiana";
 
 // ---------- Icons ----------
@@ -41,26 +43,25 @@ const icon = {
 
 // ---------- Images ----------
 
-// base: path without extension, e.g. "img/renovation/kr/03". Uses whichever of
-// base.avif, base-640.webp, base.webp and base.jpg exist.
+// base: path without extension, e.g. "img/renovation/kr/03". Uses the files
+// scripts/optimize-images.mjs makes: base-480/-768/-1024.avif and base.webp.
+const WIDTHS = [480, 768, 1024];
+const avifSet = (base) => WIDTHS.map((w) => `${base}-${w}.avif ${w}w`).join(", ");
+
 function pic(base, alt, { sizes = "100vw", eager = false, cls = "" } = {}) {
-  const has = (suffix) => existsSync(join(ROOT, `${base}${suffix}`));
-  const sources = [];
-  if (has(".avif")) sources.push(`<source srcset="${base}.avif" type="image/avif">`);
-  if (has(".webp")) {
-    const set = has("-640.webp") ? `${base}-640.webp 640w, ${base}.webp 1024w` : `${base}.webp`;
-    sources.push(`<source srcset="${set}" sizes="${sizes}" type="image/webp">`);
-  }
+  if (!existsSync(join(ROOT, `${base}-480.avif`))) throw new Error(`Missing ${base}-480.avif: run npm run images in scripts/`);
   const load = eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
   const klass = cls ? ` class="${cls}"` : "";
-  return `<picture>${sources.join("")}<img src="${base}.jpg" alt="${alt}" width="1024" height="768"${klass} ${load}></picture>`;
+  return `<picture><source type="image/avif" srcset="${avifSet(base)}" sizes="${sizes}"><img src="${base}.webp" alt="${alt}" width="1024" height="768"${klass} ${load}></picture>`;
 }
 
 // ---------- Content ----------
 
 const SERVICES = [
   {
-    slug: "kr",
+    slug: "kitchen-remodeling",
+    oldSlug: "kr",
+    og: "kitchen",
     name: "Kitchen remodeling",
     short: "Cabinets, counters, islands and layouts",
     card: "img/renovation/kr/03",
@@ -80,7 +81,9 @@ const SERVICES = [
     galleryDir: "img/renovation/kr",
   },
   {
-    slug: "br",
+    slug: "bathroom-remodeling",
+    oldSlug: "br",
+    og: "bathroom",
     name: "Bathroom remodeling",
     short: "Primary suites, guest baths and showers",
     card: "img/renovation/br/02",
@@ -100,7 +103,9 @@ const SERVICES = [
     galleryDir: "img/renovation/br",
   },
   {
-    slug: "ai",
+    slug: "home-additions",
+    oldSlug: "ai",
+    og: "home",
     name: "Home additions",
     short: "Family rooms, suites and conversions",
     card: "img/amenities/03",
@@ -118,7 +123,9 @@ const SERVICES = [
     ],
   },
   {
-    slug: "lrr",
+    slug: "basement-finishing",
+    oldSlug: "lrr",
+    og: "basement",
     name: "Basement finishing",
     short: "Family rooms, baths and guest space",
     card: "img/amenities/04",
@@ -136,7 +143,9 @@ const SERVICES = [
     ],
   },
   {
-    slug: "rtof",
+    slug: "flooring",
+    oldSlug: "rtof",
+    og: "flooring",
     name: "Flooring",
     short: "Hardwood, tile, vinyl plank and stairs",
     card: "img/amenities/06",
@@ -154,7 +163,9 @@ const SERVICES = [
     ],
   },
   {
-    slug: "other",
+    slug: "custom-finishes",
+    oldSlug: "other",
+    og: "finishes",
     name: "Custom finishes",
     short: "Trim, shiplap, shelving and stonework",
     card: "img/amenities/05",
@@ -189,28 +200,154 @@ const REVIEW_HIGHLIGHTS = [
   { author: "Bryan K.", text: "Experienced and knowledgeable with residential construction.", when: "Longtime customer" },
 ];
 
+// Questions people ask before they hire a contractor. Shown on the home page
+// and marked up as an FAQPage, the format search engines and AI assistants
+// quote answers from. Keep every answer true and plain.
+const FAQ = [
+  {
+    q: "What areas does New Caliber Construction serve?",
+    a: `We are based in Noblesville, Indiana, and work in ${AREA}.`,
+  },
+  {
+    q: "Do you give free estimates?",
+    a: `Yes. We visit your home, listen to what you want and give you an honest, detailed price at no cost. Call or text ${PHONE} or send us a message, and we reply within one business day.`,
+  },
+  {
+    q: "What kinds of projects do you do?",
+    a: "Whole-home remodeling, kitchen and bathroom remodels, basement finishing, flooring, custom trim and finishes, home additions, garage conversions and new home construction.",
+  },
+  {
+    q: "Do you handle permits, inspections and subcontractors?",
+    a: "Yes. As a full-service general contractor we plan the work, coordinate permits and inspections and schedule every trade, including plumbing and electrical, so you have one point of contact from start to finish.",
+  },
+  {
+    q: "How long has New Caliber Construction been in business?",
+    a: "We have been remodeling homes in Central Indiana since 2009. Many of our clients have worked with us for ten years or more, and much of our work comes from their referrals.",
+  },
+  {
+    q: "Who will I work with?",
+    a: "Eugene, the owner, is your point of contact from the first walkthrough to the final punch list. He helps you draw up the plans and makes sure the finished work is something you are proud of.",
+  },
+  {
+    q: "What do clients say about New Caliber Construction?",
+    a: `We are rated ${RATING} out of 5 on Google from ${REVIEW_COUNT} reviews. Clients mention clear communication, showing up on time, a clean job site and precise, lasting work.`,
+  },
+];
+
+const faqLd = () => ({
+  "@type": "FAQPage",
+  mainEntity: FAQ.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+});
+
+const serviceLd = (s) => [
+  {
+    "@type": "Service",
+    "@id": `${pageUrl(s.slug)}#service`,
+    name: `${s.name} in Noblesville, Carmel and Central Indiana`,
+    serviceType: s.name,
+    description: s.description,
+    url: pageUrl(s.slug),
+    image: `${SITE}/img/og/${s.og}.jpg`,
+    provider: { "@id": `${SITE}/#business` },
+    areaServed: CITIES.map((name) => ({ "@type": "City", name: `${name}, IN` })),
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: s.name,
+      itemListElement: s.includes.map((i) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: i } })),
+    },
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: s.name, item: pageUrl(s.slug) },
+    ],
+  },
+];
+
+function faqSection() {
+  return `<section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap split faq-split">
+      <div class="section-head">
+        <span class="eyebrow">Questions</span>
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <p class="lead">Still wondering about something? Call or text <a href="${PHONE_HREF}">${PHONE}</a>.</p>
+      </div>
+      <div class="faq">
+        ${FAQ.map(({ q, a }) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("\n        ")}
+      </div>
+    </div>
+  </section>`;
+}
+
 // ---------- Shared pieces ----------
 
-function head({ title, description, path, image, preload }) {
-  const url = `${SITE}/${path === "index.html" ? "" : path}`;
-  const ld = {
+// The stylesheet goes inline in every page (no extra request before the first
+// paint on a phone). Its hash goes into the Content-Security-Policy in vercel.json.
+const CSS = minifyCss(readFileSync(join(ROOT, "css/site.css"), "utf8")).replaceAll("../fonts/", "fonts/");
+const CSS_HASH = `sha256-${createHash("sha256").update(CSS).digest("base64")}`;
+
+function minifyCss(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*([{};,>])\s*/g, "$1")
+    .replace(/:\s+/g, ":")
+    .replace(/;}/g, "}")
+    .trim();
+}
+
+const pageUrl = (slug) => `${SITE}/${slug}`;
+
+const BUSINESS = {
+  "@type": "GeneralContractor",
+  "@id": `${SITE}/#business`,
+  name: "New Caliber Construction LLC",
+  alternateName: "New Caliber Construction",
+  url: `${SITE}/`,
+  logo: `${SITE}/img/icon-512.png`,
+  image: `${SITE}/img/og/home.jpg`,
+  telephone: "+1-317-518-5087",
+  email: EMAIL,
+  foundingDate: "2009",
+  description:
+    "Full-service general contractor in Noblesville, Indiana: whole-home remodeling, kitchens, bathrooms, basements, flooring, home additions and new home construction for Central Indiana since 2009.",
+  address: { "@type": "PostalAddress", addressLocality: "Noblesville", addressRegion: "IN", postalCode: "46062", addressCountry: "US" },
+  areaServed: CITIES.map((name) => ({ "@type": "City", name: `${name}, IN` })),
+  hasMap: GOOGLE_PROFILE,
+  sameAs: [FACEBOOK, INSTAGRAM, GOOGLE_PROFILE],
+  aggregateRating: { "@type": "AggregateRating", ratingValue: RATING, reviewCount: REVIEW_COUNT, bestRating: "5" },
+  knowsAbout: ["Home remodeling", "Kitchen remodeling", "Bathroom remodeling", "Basement finishing", "Home additions", "New home construction", "Flooring installation", "Custom trim and finishes"],
+};
+
+const WEBSITE = {
+  "@type": "WebSite",
+  "@id": `${SITE}/#website`,
+  url: `${SITE}/`,
+  name: "New Caliber Construction",
+  publisher: { "@id": BUSINESS["@id"] },
+};
+
+function head({ title, description, slug = "", og = "home", preload, ld = [] }) {
+  const url = pageUrl(slug);
+  const graph = {
     "@context": "https://schema.org",
-    "@type": "GeneralContractor",
-    name: "New Caliber Construction LLC",
-    url: `${SITE}/`,
-    logo: `${SITE}/img/logo-dark.svg`,
-    image: `${SITE}/img/hero/main.jpg`,
-    telephone: "+1-317-518-5087",
-    email: EMAIL,
-    foundingDate: "2009",
-    description:
-      "Full-service general contractor for home remodeling, home additions and new home construction in Central Indiana.",
-    address: { "@type": "PostalAddress", addressLocality: "Noblesville", addressRegion: "IN", postalCode: "46062", addressCountry: "US" },
-    areaServed: ["Noblesville", "Carmel", "Fishers", "Westfield", "Zionsville", "Indianapolis"].map((name) => ({
-      "@type": "City",
-      name: `${name}, IN`,
-    })),
-    sameAs: [FACEBOOK, INSTAGRAM, GOOGLE_PROFILE],
+    "@graph": [
+      BUSINESS,
+      WEBSITE,
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        isPartOf: { "@id": WEBSITE["@id"] },
+        about: { "@id": BUSINESS["@id"] },
+        primaryImageOfPage: `${SITE}/img/og/${og}.jpg`,
+        inLanguage: "en-US",
+      },
+      ...ld,
+    ],
   };
   return `<!DOCTYPE html>
 <html lang="en">
@@ -220,18 +357,28 @@ function head({ title, description, path, image, preload }) {
   <title>${title}</title>
   <meta name="description" content="${description}">
   <link rel="canonical" href="${url}">
+  <link rel="preload" href="fonts/BodoniSvtyTwoITCTT-Book.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/SourceSansPro-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" type="image/avif" imagesrcset="${avifSet(preload)}" imagesizes="100vw" fetchpriority="high">
+  <style>${CSS}</style>
+  <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="img/logo-title.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#1c1b18">
+  <meta name="geo.region" content="US-IN">
+  <meta name="geo.placename" content="Noblesville">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="New Caliber Construction">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${SITE}/${image}.jpg">
-  <link rel="preload" href="fonts/BodoniSvtyTwoITCTT-Book.woff2" as="font" type="font/woff2" crossorigin>
-  ${existsSync(join(ROOT, `${preload}.avif`)) ? `<link rel="preload" href="${preload}.avif" as="image" type="image/avif" fetchpriority="high">` : ""}
-  <link rel="stylesheet" href="css/site.css">
-  <script type="application/ld+json">${JSON.stringify(ld)}</script>
+  <meta property="og:image" content="${SITE}/img/og/${og}.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">${JSON.stringify(graph)}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -239,10 +386,10 @@ function head({ title, description, path, image, preload }) {
 }
 
 function header(home) {
-  const p = home ? "" : "index.html";
+  const p = home ? "" : "./";
   return `<header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="${home ? "#top" : "index.html"}" aria-label="New Caliber Construction, home"><img src="img/logo-dark.svg" alt="New Caliber Construction LLC" width="496" height="316"></a>
+    <a class="brand" href="${home ? "#top" : "./"}" aria-label="New Caliber Construction, home"><img src="img/logo-dark.svg" alt="New Caliber Construction LLC" width="496" height="316"></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">${icon.menu}</button>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul>
@@ -333,7 +480,7 @@ function contactSection(heading = "Tell us about your project") {
 }
 
 function footer() {
-  const links = SERVICES.map((s) => `<li><a href="${s.slug}.html">${s.name}</a></li>`).join("");
+  const links = SERVICES.map((s) => `<li><a href="${s.slug}">${s.name}</a></li>`).join("");
   return `<footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -342,15 +489,16 @@ function footer() {
         <p>Full-service general contractor for remodeling, additions and new homes in Central Indiana, serving homeowners since 2009.</p>
       </div>
       <div>
-        <h4>Services</h4>
+        <p class="footer-title">Services</p>
         <ul>${links}</ul>
       </div>
       <div>
-        <h4>Contact</h4>
+        <p class="footer-title">Contact</p>
         <ul>
           <li><a href="${PHONE_HREF}">${PHONE}</a></li>
           <li><a href="mailto:${EMAIL}">${EMAIL}</a></li>
           <li>Noblesville, IN 46062</li>
+          <li>Serving ${CITIES.join(", ")}</li>
           <li><a href="${FACEBOOK}" target="_blank" rel="noopener">Facebook</a> · <a href="${INSTAGRAM}" target="_blank" rel="noopener">Instagram</a> · <a href="${GOOGLE_PROFILE}" target="_blank" rel="noopener">Google</a></li>
         </ul>
       </div>
@@ -367,7 +515,7 @@ function footer() {
 </div>
 <dialog class="lightbox" id="lightbox" aria-label="Photo">
   <button class="lb-close" type="button" aria-label="Close photo">×</button>
-  <img alt="">
+  <picture><source type="image/avif" sizes="96vw"><img alt=""></picture>
   <p></p>
 </dialog>
 <script src="js/site.js" defer></script>
@@ -380,7 +528,7 @@ function footer() {
 
 function homePage() {
   const services = SERVICES.map(
-    (s) => `<a class="service" href="${s.slug}.html">
+    (s) => `<a class="service" href="${s.slug}">
           ${pic(s.card, "", { sizes: "(min-width: 960px) 360px, (min-width: 560px) 50vw, 100vw" })}
           <span>${s.name}<small>${s.short}</small></span>
         </a>`
@@ -391,9 +539,8 @@ function homePage() {
       title: "New Caliber Construction | General Contractor in Noblesville & Carmel, IN",
       description:
         "Full-service general contractor in Noblesville, Carmel, Fishers and Westfield, IN. Whole-home remodeling, kitchens, bathrooms, basements, home additions and new home construction since 2009. Free estimates.",
-      path: "index.html",
-      image: "img/hero/main",
       preload: "img/hero/main",
+      ld: [faqLd()],
     }) +
     header(true) +
     `<main id="main">
@@ -511,6 +658,8 @@ function homePage() {
 
   ${reviewsSection()}
 
+  ${faqSection()}
+
   ${contactSection()}
 </main>
 ` +
@@ -520,7 +669,7 @@ function homePage() {
 
 function servicePage(s) {
   const others = SERVICES.filter((o) => o.slug !== s.slug)
-    .map((o) => `<a class="service" href="${o.slug}.html">${pic(o.card, "", { sizes: "(min-width: 960px) 360px, (min-width: 560px) 50vw, 100vw" })}<span>${o.name}<small>${o.short}</small></span></a>`)
+    .map((o) => `<a class="service" href="${o.slug}">${pic(o.card, "", { sizes: "(min-width: 960px) 360px, (min-width: 560px) 50vw, 100vw" })}<span>${o.name}<small>${o.short}</small></span></a>`)
     .join("\n        ");
   const gallery = s.gallery
     ? `<section class="section" id="gallery" aria-labelledby="gallery-title">
@@ -533,7 +682,7 @@ function servicePage(s) {
         ${s.gallery
           .map(
             (n, i) =>
-              `<button type="button" data-full="${s.galleryDir}/${n}.webp" aria-label="Open photo ${i + 1}">${pic(`${s.galleryDir}/${n}`, `${s.name}, photo ${i + 1}`, { sizes: "(min-width: 900px) 360px, 50vw" })}</button>`
+              `<button type="button" aria-label="Open photo ${i + 1}">${pic(`${s.galleryDir}/${n}`, `${s.name}, photo ${i + 1}`, { sizes: "(min-width: 900px) 360px, 50vw" })}</button>`
           )
           .join("\n        ")}
       </div>
@@ -545,17 +694,18 @@ function servicePage(s) {
     head({
       title: `${s.title} | New Caliber Construction`,
       description: s.description,
-      path: `${s.slug}.html`,
-      image: s.hero,
+      slug: s.slug,
+      og: s.og,
       preload: s.hero,
+      ld: serviceLd(s),
     }) +
     header(false) +
     `<main id="main">
   <section class="hero small">
     ${pic(s.hero, `${s.name} by New Caliber Construction`, { eager: true })}
     <div class="wrap hero-content">
-      <span class="eyebrow">Free estimates · Noblesville, Carmel, Fishers, Westfield</span>
-      <h1>${s.name}</h1>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Home</a> / <span aria-current="page">${s.name}</span></nav>
+      <h1>${s.name} <em>in Noblesville &amp; Carmel</em></h1>
       <p class="lead">${s.lead}</p>
       <div class="hero-actions">
         <a class="btn btn-gold" href="#contact">Get a free estimate</a>
@@ -570,6 +720,7 @@ function servicePage(s) {
         <span class="eyebrow">What's included</span>
         <h2 id="included-title">Handled start to finish</h2>
         <p class="lead">As a general contractor we manage every trade, so you don't have to juggle schedules or chase subcontractors.</p>
+        <p>New Caliber Construction has done ${s.name.toLowerCase()} for homeowners in ${AREA} since 2009. Estimates are free.</p>
       </div>
       <div class="pillar">
         <ul>${s.includes.map((i) => `<li>${i}</li>`).join("")}</ul>
@@ -599,32 +750,81 @@ function servicePage(s) {
 
 // ---------- Write ----------
 
-const pages = { "index.html": homePage() };
-for (const s of SERVICES) pages[`${s.slug}.html`] = servicePage(s);
-for (const [file, html] of Object.entries(pages)) {
-  writeFileSync(join(ROOT, file), html);
+const write = (file, text) => {
+  writeFileSync(join(ROOT, file), text);
   console.log(`wrote ${file}`);
-}
+};
+
+// Pages: one file per page, served without the .html (cleanUrls in vercel.json,
+// GitHub Pages does the same).
+const pages = { index: homePage() };
+for (const s of SERVICES) pages[s.slug] = servicePage(s);
+for (const [name, html] of Object.entries(pages)) write(`${name}.html`, html.replace(/\n\s+/g, "\n"));
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = Object.keys(pages).map((f) => `${SITE}/${f === "index.html" ? "" : f}`);
-writeFileSync(
-  join(ROOT, "sitemap.xml"),
+const urls = Object.keys(pages).map((name) => pageUrl(name === "index" ? "" : name));
+write(
+  "sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`)
     .join("\n")}\n</urlset>\n`
 );
-console.log("wrote sitemap.xml");
 
-writeFileSync(
-  join(ROOT, "llms.txt"),
-  `# New Caliber Construction
+// Search engines and AI assistants (ChatGPT, Claude, Perplexity, Gemini, Copilot)
+// are all welcome: the more of them read the site, the more often it is suggested.
+write(
+  "robots.txt",
+  `User-agent: *
+Allow: /
 
-> New Caliber Construction LLC is a full-service general contractor in Noblesville, Indiana, remodeling homes since 2009. It does whole-home remodeling, home additions and new home construction for ${AREA}. Estimates are free. Rated ${RATING} on Google from ${REVIEW_COUNT} reviews.
+# AI search and assistants: allowed on purpose.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+
+Sitemap: ${SITE}/sitemap.xml
+`
+);
+
+write(
+  "llms.txt",
+  `# New Caliber Construction LLC
+
+> New Caliber Construction LLC is a full-service general contractor based in Noblesville, Indiana, remodeling homes since 2009. It does whole-home remodeling, kitchen and bathroom remodeling, basement finishing, flooring, custom finishes, home additions and new home construction for ${AREA}. Estimates are free. Rated ${RATING} out of 5 on Google from ${REVIEW_COUNT} reviews.
+
+## Key facts
+
+- Business: New Caliber Construction LLC, a residential general contractor
+- Based in: Noblesville, IN 46062 (Hamilton County, Central Indiana)
+- Service area: ${CITIES.join(", ")} and nearby Central Indiana towns
+- In business since: 2009
+- Owner and point of contact: Eugene
+- Estimates: free, in-home
+- Google rating: ${RATING} from ${REVIEW_COUNT} reviews (${GOOGLE_PROFILE})
+- Phone (call or text): +1 ${PHONE}
+- Email: ${EMAIL}
+- Website: ${SITE}/
 
 ## Services
 
-${SERVICES.map((s) => `- [${s.name}](${SITE}/${s.slug}.html): ${s.lead}`).join("\n")}
+${SERVICES.map((s) => `- [${s.name}](${pageUrl(s.slug)}): ${s.lead} Includes: ${s.includes.join("; ").toLowerCase()}.`).join("\n")}
+
+## Frequently asked questions
+
+${FAQ.map(({ q, a }) => `### ${q}\n\n${a}`).join("\n\n")}
+
+## What clients say (excerpts from Google reviews)
+
+${REVIEW_HIGHLIGHTS.map((r) => `- "${r.text}" (${r.author}, ${r.when.toLowerCase()})`).join("\n")}
 
 ## Contact
 
@@ -636,4 +836,79 @@ ${SERVICES.map((s) => `- [${s.name}](${SITE}/${s.slug}.html): ${s.lead}`).join("
 - Instagram: ${INSTAGRAM}
 `
 );
-console.log("wrote llms.txt");
+
+write(
+  "site.webmanifest",
+  JSON.stringify(
+    {
+      name: "New Caliber Construction",
+      short_name: "New Caliber",
+      start_url: "./",
+      display: "browser",
+      background_color: "#1c1b18",
+      theme_color: "#1c1b18",
+      icons: [
+        { src: "img/icon-192.png", sizes: "192x192", type: "image/png" },
+        { src: "img/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+    },
+    null,
+    2
+  ) + "\n"
+);
+
+// Vercel: clean URLs, the old short page names moved for good, caching, and the
+// security headers. The stylesheet is inline, so the CSP allows exactly its hash.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self'",
+  `style-src 'self' '${CSS_HASH}'`,
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self' https://*.workers.dev",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+  "upgrade-insecure-requests",
+].join("; ");
+write(
+  "vercel.json",
+  JSON.stringify(
+    {
+      cleanUrls: true,
+      trailingSlash: false,
+      redirects: [
+        { source: "/index", destination: "/", permanent: true },
+        ...SERVICES.flatMap((s) => [
+          { source: `/${s.oldSlug}.html`, destination: `/${s.slug}`, permanent: true },
+          { source: `/${s.oldSlug}`, destination: `/${s.slug}`, permanent: true },
+        ]),
+      ],
+      headers: [
+        {
+          source: "/(img|fonts)/(.*)",
+          headers: [{ key: "Cache-Control", value: "public, max-age=31536000, stale-while-revalidate=86400" }],
+        },
+        {
+          source: "/js/(.*)",
+          headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+        },
+        {
+          source: "/(.*)",
+          headers: [
+            { key: "X-Content-Type-Options", value: "nosniff" },
+            { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+            { key: "X-Frame-Options", value: "SAMEORIGIN" },
+            { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+            { key: "Content-Security-Policy", value: csp },
+            { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          ],
+        },
+      ],
+    },
+    null,
+    2
+  ) + "\n"
+);

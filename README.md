@@ -8,20 +8,40 @@ Plain HTML, CSS and JavaScript. No framework and no build step on the host.
 ## Layout
 
 ```
-index.html, kr.html, br.html, ...   generated pages (committed, served as is)
+index.html, kitchen-remodeling.html, ...   generated pages (committed, served as is)
 scripts/build.mjs                   page content and templates: edit text here
-css/site.css                        all styles, mobile first
+scripts/optimize-images.mjs         turns photos/ into the small AVIF/WebP files in img/
+css/site.css                        all styles, mobile first (inlined into every page by the build)
 js/site.js                          menu, reviews, gallery, contact form (API_BASE at the top)
-img/                                photos and logos
+photos/                             master photos (JPEG), not deployed
+img/                                generated photos, logos and icons
+llms.txt, robots.txt, sitemap.xml   generated for search engines and AI assistants
+vercel.json                         generated: clean URLs, redirects, caching, CSP
 worker/                             Cloudflare Worker: contact form email and Google reviews
 ```
 
 ## Edit the site
 
 1. Change the text in `scripts/build.mjs` (services, reviews highlights, contact details).
-2. Run `node scripts/build.mjs`. It rewrites the `.html` pages, `sitemap.xml` and `llms.txt`.
-3. Preview with `python3 -m http.server 8765` and open http://localhost:8765.
+2. Run `node scripts/build.mjs`. It rewrites the `.html` pages, `sitemap.xml`, `robots.txt`,
+   `llms.txt`, `site.webmanifest` and `vercel.json` (the stylesheet's CSP hash lives there).
+3. Preview with `npx serve .` (it serves `/kitchen-remodeling` like Vercel does) and open the URL it prints.
 4. Commit everything.
+
+## Photos
+
+Phones load 480 to 1024 px AVIF files picked by screen size; browsers without AVIF get
+a 768 px WebP. To add or replace a photo, put the JPEG in `photos/` (4:3 works best,
+any size), then:
+
+```
+cd scripts && npm install && npm run images && npm run build
+```
+
+Images and fonts are cached for a year, so give a replaced photo a new file name.
+
+Page URLs have no `.html` (`/kitchen-remodeling`). The old short names (`/kr.html`, ...)
+redirect permanently through `vercel.json`.
 
 ## Branches and deploys
 
