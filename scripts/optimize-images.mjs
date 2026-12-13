@@ -4,9 +4,14 @@
 //
 // For every photos/<path>.jpg it writes:
 //   img/<path>-480.avif, -768.avif, -1024.avif   responsive AVIF (what phones load)
-//   img/<path>.webp                               768px WebP for browsers without AVIF
+//   img/<path>.webp                               480px WebP for the few browsers without AVIF
 // and for the photos used as a page's main picture (OG below):
 //   img/og/<name>.jpg                             1200x630 JPEG for link previews
+//
+// Quality: AVIF 42 scores about 60 on SSIMULACRA2 against the masters (no
+// visible loss on a phone) at a third less than AVIF 50. Tested 2026-12-12 at
+// equal quality: AVIF was ~30% smaller than JPEG XL and ~40% smaller than
+// mozjpeg, so AVIF stays the format (Edge does not show JPEG XL either).
 //
 // photos/ is not deployed. To add or replace a photo, drop a JPEG (any size,
 // 4:3 works best) into photos/, run this script and then `npm run build`.
@@ -45,13 +50,13 @@ for (const file of walk(SRC)) {
   mkdirSync(dirname(out), { recursive: true });
   const img = () => sharp(file).rotate();
   for (const w of WIDTHS) {
-    const info = await img().resize({ width: w, withoutEnlargement: true }).avif({ quality: 50, effort: 6 }).toFile(`${out}-${w}.avif`);
+    const info = await img().resize({ width: w, withoutEnlargement: true }).avif({ quality: 42, effort: 9 }).toFile(`${out}-${w}.avif`);
     total += info.size;
   }
-  total += (await img().resize({ width: 768, withoutEnlargement: true }).webp({ quality: 68, effort: 6 }).toFile(`${out}.webp`)).size;
+  total += (await img().resize({ width: 480, withoutEnlargement: true }).webp({ quality: 50, effort: 6 }).toFile(`${out}.webp`)).size;
   if (OG[base]) {
     mkdirSync(join(OUT, "og"), { recursive: true });
-    await img().resize(1200, 630, { fit: "cover" }).jpeg({ quality: 78, mozjpeg: true }).toFile(join(OUT, "og", `${OG[base]}.jpg`));
+    await img().resize(1200, 630, { fit: "cover" }).jpeg({ quality: 60, mozjpeg: true }).toFile(join(OUT, "og", `${OG[base]}.jpg`));
   }
   console.log(`img/${base}`);
 }
