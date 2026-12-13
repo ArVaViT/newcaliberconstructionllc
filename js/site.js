@@ -4,7 +4,11 @@
 // "https://new-caliber-api.example.workers.dev". While it is empty the contact
 // form falls back to opening the visitor's email app, and the reviews section
 // keeps the highlights written into the page.
-const API_BASE = "";
+const API_BASE = "https://new-caliber-api.granite-manager.workers.dev";
+
+// Turn on once the Worker has a GOOGLE_PLACES_API_KEY secret; until then the
+// page keeps the review highlights written into it.
+const LIVE_REVIEWS = false;
 
 const BUSINESS_EMAIL = "info@new-caliber.com";
 
@@ -61,7 +65,7 @@ function reviewCard(r) {
 
 async function loadLiveReviews() {
   const track = $("#review-track");
-  if (!track || !API_BASE) return;
+  if (!track || !API_BASE || !LIVE_REVIEWS) return;
   try {
     const res = await fetch(`${API_BASE}/reviews`, { headers: { Accept: "application/json" } });
     if (!res.ok) return;

@@ -843,7 +843,7 @@ const csp = [
   `style-src 'self' '${CSS_HASH}'`,
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self' https://*.workers.dev",
+  "connect-src 'self' https://new-caliber-api.granite-manager.workers.dev",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
