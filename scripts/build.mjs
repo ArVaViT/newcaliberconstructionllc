@@ -158,7 +158,7 @@ const SERVICES = [
     name: "Custom finishes",
     short: "Trim, shiplap, shelving and stonework",
     card: "img/amenities/05",
-    hero: "img/renovation/ade/main",
+    hero: "img/renovation/ade/06",
     title: "Custom Trim & Decorative Finishes in Noblesville, IN",
     description:
       "Decorative finishes by New Caliber Construction in Noblesville, Carmel and Fishers: accent walls, shiplap, wall frames, floating shelves, stonework, columns and fireplace mantels.",
@@ -230,7 +230,7 @@ function head({ title, description, path, image, preload }) {
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${SITE}/${image}.jpg">
   <link rel="preload" href="fonts/BodoniSvtyTwoITCTT-Book.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="${preload}.avif" as="image" type="image/avif" fetchpriority="high">
+  ${existsSync(join(ROOT, `${preload}.avif`)) ? `<link rel="preload" href="${preload}.avif" as="image" type="image/avif" fetchpriority="high">` : ""}
   <link rel="stylesheet" href="css/site.css">
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
