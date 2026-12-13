@@ -6,7 +6,7 @@
 // keeps the highlights written into the page.
 const API_BASE = "";
 
-const BUSINESS_EMAIL = "Newcaliberco@gmail.com";
+const BUSINESS_EMAIL = "info@new-caliber.com";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];

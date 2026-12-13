@@ -45,8 +45,8 @@ cached a day). Without it the page shows the short review highlights from
 
 Setup, once:
 
-1. **Resend**: create an account, add the domain `new-caliber.com`, and add the DNS
-   records it shows (DKIM and SPF on a `send` subdomain, so Google Workspace mail is
+1. **Resend**: create an account, add the sending domain `mail.new-caliber.com`, and add the DNS
+   records it shows (DKIM and SPF on that subdomain only, so Google Workspace mail is
    untouched) in Vercel > Domains > new-caliber.com > DNS. Create an API key.
 2. **Cloudflare**: `cd worker && npx wrangler login && npx wrangler deploy`,
    then `npx wrangler secret put RESEND_API_KEY`.

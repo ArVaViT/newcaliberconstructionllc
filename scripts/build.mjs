@@ -14,7 +14,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://www.new-caliber.com";
 const PHONE = "(317) 518-5087";
 const PHONE_HREF = "tel:+13175185087";
-const EMAIL = "Newcaliberco@gmail.com";
+const EMAIL = "info@new-caliber.com";
 const FACEBOOK = "https://www.facebook.com/p/New-Caliber-Construction-LLC-61567336062261/";
 const INSTAGRAM = "https://www.instagram.com/newcaliber/";
 const GOOGLE_PROFILE = "https://www.google.com/maps?cid=2299181538685069670";
@@ -197,7 +197,6 @@ function head({ title, description, path, image, preload }) {
     "@context": "https://schema.org",
     "@type": "GeneralContractor",
     name: "New Caliber Construction LLC",
-    alternateName: "All Around Fixin LLC",
     url: `${SITE}/`,
     logo: `${SITE}/img/logo-dark.svg`,
     image: `${SITE}/img/hero/main.jpg`,
@@ -340,7 +339,7 @@ function footer() {
     <div class="footer-grid">
       <div>
         <img src="img/logo-light.svg" alt="New Caliber Construction LLC" width="496" height="316" loading="lazy">
-        <p>Full-service general contractor for remodeling, additions and new homes in Central Indiana. Formerly All Around Fixin LLC, serving homeowners since 2009.</p>
+        <p>Full-service general contractor for remodeling, additions and new homes in Central Indiana, serving homeowners since 2009.</p>
       </div>
       <div>
         <h4>Services</h4>
@@ -479,8 +478,8 @@ function homePage() {
     <div class="wrap split">
       <div>
         <span class="eyebrow">About us</span>
-        <h2 id="about-title">A new name, the same craftsmen since 2009</h2>
-        <p class="lead">New Caliber Construction, formerly All Around Fixin LLC, has been remodeling homes across Central Indiana since 2009.</p>
+        <h2 id="about-title">Crafting Central Indiana homes since 2009</h2>
+        <p class="lead">New Caliber Construction has been remodeling homes across Central Indiana since 2009.</p>
         <p>Many of our clients have worked with us for ten years or more, and much of our work comes from their referrals. They hire us again because we show up when we say we will, answer the phone, keep the job site clean and treat every home like our own.</p>
         <p>Eugene, our owner, is your point of contact from the first walkthrough to the final punch list. He'll help you draw up the plans, share ideas that have worked in other homes, and make sure the finished work is something you are proud of.</p>
         <ul class="facts">
@@ -621,7 +620,7 @@ writeFileSync(
   join(ROOT, "llms.txt"),
   `# New Caliber Construction
 
-> New Caliber Construction LLC (formerly All Around Fixin LLC) is a full-service general contractor in Noblesville, Indiana, remodeling homes since 2009. It does whole-home remodeling, home additions and new home construction for ${AREA}. Estimates are free. Rated ${RATING} on Google from ${REVIEW_COUNT} reviews.
+> New Caliber Construction LLC is a full-service general contractor in Noblesville, Indiana, remodeling homes since 2009. It does whole-home remodeling, home additions and new home construction for ${AREA}. Estimates are free. Rated ${RATING} on Google from ${REVIEW_COUNT} reviews.
 
 ## Services
 
