@@ -76,8 +76,8 @@ Setup, once:
    `API_BASE` in `js/site.js` and in `connect-src` in `scripts/build.mjs` (the CSP),
    rebuild and push.
 
-Deployed: https://new-caliber-api.granite-manager.workers.dev (contact form live,
-`LIVE_REVIEWS` in `js/site.js` off until a Places API key is added).
+Not deployed yet. Live reviews also need `LIVE_REVIEWS` in `js/site.js` turned on
+once the Worker has a Places API key.
 
 `worker/wrangler.toml` holds the inbox (`MAIL_TO`), the sender (`MAIL_FROM`), the
 allowed site origins and the Google Place ID. Spam protection: a hidden honeypot field,

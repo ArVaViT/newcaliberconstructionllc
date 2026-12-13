@@ -6,18 +6,6 @@
   font-weight: 400;
   font-display: swap;
 }
-@font-face {
-  font-family: "Source Sans";
-  src: url("../fonts/SourceSansPro-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Sans";
-  src: url("../fonts/SourceSansPro-Semibold.woff2") format("woff2");
-  font-weight: 600;
-  font-display: swap;
-}
 
 :root {
   --ink: #1c1b18;
@@ -36,7 +24,8 @@
   --pad: 20px;
   --header-h: 64px;
   --serif: "Bodoni", "Didot", "Bodoni 72", Georgia, serif;
-  --sans: "Source Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Body text uses the phone's own font: nothing to download. */
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 *,

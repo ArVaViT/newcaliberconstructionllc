@@ -362,7 +362,6 @@ function head({ title, description, slug = "", og = "home", preload, ld = [] }) 
   <meta name="description" content="${description}">
   <link rel="canonical" href="${url}">
   <link rel="preload" href="fonts/BodoniSvtyTwoITCTT-Book.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/SourceSansPro-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" type="image/avif" imagesrcset="${avifSet(preload)}" imagesizes="100vw" fetchpriority="high">
   <style>${CSS}</style>
   <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -847,7 +846,7 @@ const csp = [
   `style-src 'self' '${CSS_HASH}'`,
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self' https://new-caliber-api.granite-manager.workers.dev",
+  "connect-src 'self' https://*.workers.dev",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
