@@ -24,7 +24,7 @@ worker/                             Cloudflare Worker: contact form email and Go
 
 1. Change the text in `scripts/build.mjs` (services, reviews highlights, contact details).
 2. Run `node scripts/build.mjs`. It rewrites the `.html` pages, `sitemap.xml`, `robots.txt`,
-   `llms.txt`, `site.webmanifest` and `vercel.json` (the stylesheet's CSP hash lives there).
+   `llms.txt` and `vercel.json` (the stylesheet's CSP hash lives there).
 3. Preview with `npx serve .` (it serves `/kitchen-remodeling` like Vercel does) and open the URL it prints.
 4. Commit everything.
 

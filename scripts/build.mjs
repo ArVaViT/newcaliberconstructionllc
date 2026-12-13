@@ -362,9 +362,7 @@ function head({ title, description, slug = "", og = "home", preload, ld = [] }) 
   <link rel="preload" as="image" type="image/avif" imagesrcset="${avifSet(preload)}" imagesizes="100vw" fetchpriority="high">
   <style>${CSS}</style>
   <link rel="icon" href="favicon.ico" sizes="48x48">
-  <link rel="icon" href="img/logo-title.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#1c1b18">
   <meta name="geo.region" content="US-IN">
   <meta name="geo.placename" content="Noblesville">
@@ -837,26 +835,6 @@ ${REVIEW_HIGHLIGHTS.map((r) => `- "${r.text}" (${r.author}, ${r.when.toLowerCase
 `
 );
 
-write(
-  "site.webmanifest",
-  JSON.stringify(
-    {
-      name: "New Caliber Construction",
-      short_name: "New Caliber",
-      start_url: "./",
-      display: "browser",
-      background_color: "#1c1b18",
-      theme_color: "#1c1b18",
-      icons: [
-        { src: "img/icon-192.png", sizes: "192x192", type: "image/png" },
-        { src: "img/icon-512.png", sizes: "512x512", type: "image/png" },
-      ],
-    },
-    null,
-    2
-  ) + "\n"
-);
-
 // Vercel: clean URLs, the old short page names moved for good, caching, and the
 // security headers. The stylesheet is inline, so the CSP allows exactly its hash.
 const csp = [
@@ -866,7 +844,6 @@ const csp = [
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self' https://*.workers.dev",
-  "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
